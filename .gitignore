@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+node_modules/
+.DS_Store
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# runtime artifacts
+ai-service/data/audit.log
+
+# subproject venvs & build artifacts
+ai-service/.venv/
+mcp-servers/.venv/
+frontend/node_modules/
+frontend/dist/
+backend/target/

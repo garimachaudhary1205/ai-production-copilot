@@ -1,0 +1,41 @@
+{
+  "description": "Regression benchmark for the seeded payment incident, asked many ways. Add new scenarios (with their own fixtures) to grow coverage; the runner scores each case the same way.",
+  "cases": [
+    {
+      "id": "pay-1",
+      "question": "Why are payments failing since 2:15 PM?",
+      "expect_root_cause_terms": ["currency", "validation"],
+      "expect_evidence_sources": ["logs", "commit", "incident"],
+      "expect_commit": "abc123",
+      "expect_fix_terms": ["default", "setCurrency"],
+      "min_confidence": 70
+    },
+    {
+      "id": "pay-2",
+      "question": "Payment API is returning 500s, what's the root cause?",
+      "expect_root_cause_terms": ["currency"],
+      "expect_evidence_sources": ["logs", "commit"],
+      "expect_commit": "abc123",
+      "expect_fix_terms": ["default"],
+      "min_confidence": 70
+    },
+    {
+      "id": "pay-3",
+      "question": "What recent change broke checkout payments?",
+      "expect_root_cause_terms": ["currency", "deploy"],
+      "expect_evidence_sources": ["commit", "logs"],
+      "expect_commit": "abc123",
+      "expect_fix_terms": ["default"],
+      "min_confidence": 70
+    },
+    {
+      "id": "pay-4",
+      "question": "Is the payment 500 spike related to a deployment?",
+      "expect_root_cause_terms": ["deploy", "currency"],
+      "expect_evidence_sources": ["logs", "commit", "incident"],
+      "expect_commit": "abc123",
+      "expect_fix_terms": ["setCurrency"],
+      "min_confidence": 70
+    }
+  ]
+}

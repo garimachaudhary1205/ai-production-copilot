@@ -1,0 +1,49 @@
+{
+  "summary": {
+    "mode": "mock",
+    "model": "claude-opus-4-8",
+    "cases": 4,
+    "pass_rate": 1.0,
+    "root_cause_accuracy": 1.0,
+    "evidence_recall": 1.0,
+    "hallucination_rate": 0.0,
+    "tool_success_rate": 1.0,
+    "avg_latency_s": 0.058,
+    "avg_cost_usd": 0.0,
+    "avg_confidence": 96.0
+  },
+  "per_case": [
+    {
+      "id": "pay-1",
+      "passed": true,
+      "accuracy": 1.0,
+      "evidence_recall": 1.0,
+      "hallucination": 0.0,
+      "confidence": 96
+    },
+    {
+      "id": "pay-2",
+      "passed": true,
+      "accuracy": 1.0,
+      "evidence_recall": 1.0,
+      "hallucination": 0.0,
+      "confidence": 96
+    },
+    {
+      "id": "pay-3",
+      "passed": true,
+      "accuracy": 1.0,
+      "evidence_recall": 1.0,
+      "hallucination": 0.0,
+      "confidence": 96
+    },
+    {
+      "id": "pay-4",
+      "passed": true,
+      "accuracy": 1.0,
+      "evidence_recall": 1.0,
+      "hallucination": 0.0,
+      "confidence": 96
+    }
+  ]
+}

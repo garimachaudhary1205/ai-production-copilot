@@ -1,0 +1,14 @@
+# Grafana dashboard provider — loads JSON dashboards from this directory on startup.
+apiVersion: 1
+
+providers:
+  - name: copilot
+    orgId: 1
+    folder: Copilot
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

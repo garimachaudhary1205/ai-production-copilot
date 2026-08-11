@@ -1,0 +1,249 @@
+# Full-stack "AI Production Engineering Copilot" — local development / demo stack.
+#
+# Brings up the whole system on a shared bridge network `copilot`:
+#   frontend (React/nginx) -> backend (Spring Boot) -> ai-service (FastAPI)
+#   backing stores: postgres (pgvector), redis, kafka (+ zookeeper)
+#   observability: prometheus, grafana, (optional) otel-collector
+#
+# Usage:  docker compose up --build
+# URLs:   frontend   http://localhost:3000
+#         backend    http://localhost:8080
+#         ai-service http://localhost:8000
+#         prometheus http://localhost:9090
+#         grafana    http://localhost:3001   (admin / admin)
+
+services:
+  # ---------------------------------------------------------------------------
+  # Application services
+  # ---------------------------------------------------------------------------
+  ai-service:
+    build: ./ai-service
+    image: copilot/ai-service:local
+    ports:
+      # Host 8001 (8000 is often occupied); container stays on 8000.
+      - "8001:8000"
+    environment:
+      # Passthrough of the host's key; empty => ai-service runs in deterministic MOCK mode.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      COPILOT_MODEL: claude-opus-4-8
+      DATABASE_URL: postgresql://copilot:copilot@postgres:5432/copilot
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: copilot/backend:local
+    ports:
+      # Host 8088 (8080 is often occupied); container stays on 8080.
+      - "8088:8080"
+    environment:
+      AI_SERVICE_URL: http://ai-service:8000
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/copilot
+      SPRING_DATASOURCE_USERNAME: copilot
+      SPRING_DATASOURCE_PASSWORD: copilot
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      ai-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: copilot/frontend:local
+    ports:
+      # Host 3300 (3000 is often occupied by other dev servers); container stays on 3000.
+      - "3300:3000"
+    environment:
+      # Where the SPA reaches the API (browser-side; adjust in nginx if proxied).
+      BACKEND_URL: http://localhost:8080
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Backing stores
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U copilot -d copilot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Kafka (ZooKeeper mode for broad image compatibility)
+  # ---------------------------------------------------------------------------
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: "2181"
+      ZOOKEEPER_TICK_TIME: "2000"
+    healthcheck:
+      # `srvr` is whitelisted by default; `ruok` is not, and the confluent image
+      # doesn't translate ZOOKEEPER_4LW_COMMANDS_WHITELIST reliably (leading digit).
+      test: ["CMD-SHELL", "echo srvr | nc -w 2 localhost 2181 | grep -q Mode"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+      # In-network clients use kafka:9092; the host reaches the broker via localhost:29092.
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: "1"
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # Two listeners: INTERNAL for other containers (kafka:9092), EXTERNAL for host (localhost:29092).
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:9092,EXTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Observability
+  # ---------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      prometheus:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - copilot
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # OpenTelemetry Collector (optional) — receives OTLP traces/metrics from the
+  # app services and re-exports metrics for Prometheus to scrape on :8889.
+  # Enabled by default; comment out this block to disable.
+  # ---------------------------------------------------------------------------
+  otel-collector:
+    image: otel/opentelemetry-collector:latest
+    command: ["--config=/etc/otel/otel-collector-config.yaml"]
+    volumes:
+      - ./infrastructure/otel/otel-collector-config.yaml:/etc/otel/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "8889:8889"   # Prometheus exporter (scrape target)
+    networks:
+      - copilot
+    restart: unless-stopped
+
+networks:
+  copilot:
+    driver: bridge
+
+volumes:
+  pgdata:
+  grafana-data:

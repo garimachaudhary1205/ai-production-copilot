@@ -1,0 +1,53 @@
+# OpenTelemetry Collector configuration for the AI Copilot stack.
+#
+# App services push OTLP (traces + metrics) to this collector on 4317/4318.
+# The collector re-exports metrics on :8889 in Prometheus format for scraping,
+# and writes traces/metrics to the collector log (debug exporter) for local dev.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 5s
+  memory_limiter:
+    check_interval: 5s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+
+exporters:
+  # Exposes collected metrics for Prometheus to scrape at otel-collector:8889/metrics.
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: copilot
+    send_timestamps: true
+    resource_to_telemetry_conversion:
+      enabled: true
+
+  # "logging" exporter was renamed to "debug" in recent collector releases;
+  # debug prints received telemetry to the collector's stdout.
+  debug:
+    verbosity: detailed
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus, debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]

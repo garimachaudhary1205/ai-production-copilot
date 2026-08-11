@@ -1,0 +1,467 @@
+:root {
+  --bg: #0b0f17;
+  --panel: #131a26;
+  --panel2: #0f1520;
+  --line: #233145;
+  --text: #e6edf6;
+  --muted: #8aa0bd;
+  --accent: #5b8cff;
+  --ok: #38d39f;
+  --warn: #ffb454;
+  --bad: #ff6b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ---------- Header ---------- */
+header {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header h1 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 650;
+}
+header .spacer {
+  flex: 1;
+}
+.pill {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.pill.role {
+  color: var(--accent);
+  border-color: rgba(91, 140, 255, 0.4);
+}
+.linkbtn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.linkbtn:hover {
+  color: var(--text);
+}
+
+/* ---------- Layout ---------- */
+main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+}
+
+/* ---------- Ask box ---------- */
+.ask {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ask input {
+  flex: 1;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+.ask button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ask button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.examples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.examples button {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.examples button:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+h2 {
+  font-size: 15px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 600;
+}
+.summary {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ---------- Severity badge ---------- */
+.sev {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 107, 107, 0.15);
+  color: var(--bad);
+}
+.sev.warn {
+  background: rgba(255, 180, 84, 0.15);
+  color: var(--warn);
+}
+.sev.low {
+  background: rgba(56, 211, 159, 0.15);
+  color: var(--ok);
+}
+
+/* ---------- Confidence bar ---------- */
+.confbar {
+  height: 8px;
+  background: var(--panel2);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.confbar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--ok));
+  width: 0;
+  transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Evidence list ---------- */
+ul.ev {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+ul.ev li {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 10px;
+}
+ul.ev li:first-child {
+  border-top: 0;
+}
+.tag {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--accent);
+  width: 74px;
+}
+.ref {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- Patch diff ---------- */
+pre {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  overflow: auto;
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin: 0;
+}
+pre .add {
+  color: var(--ok);
+}
+pre .del {
+  color: var(--bad);
+}
+
+/* ---------- Trace metrics ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.metric {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+.metric .k {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.metric .v {
+  font-size: 19px;
+  font-weight: 650;
+  margin-top: 3px;
+}
+
+/* ---------- Tool calls ---------- */
+ul.tools {
+  list-style: none;
+  padding: 12px 0 0;
+  margin: 0;
+}
+.tools li {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 5px 0;
+}
+.tools code {
+  color: var(--text);
+}
+
+/* ---------- Timeline ---------- */
+ul.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timeline li {
+  font-size: 13.5px;
+  padding: 4px 0;
+  color: var(--text);
+}
+
+/* ---------- Misc ---------- */
+.muted {
+  color: var(--muted);
+}
+.spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: s 0.7s linear infinite;
+  vertical-align: middle;
+}
+@keyframes s {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Incidents ---------- */
+.incidents {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.incidents li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.incidents li:first-child {
+  border-top: 0;
+}
+.incidents .ititle {
+  flex: 1;
+}
+.incidents .ititle .t {
+  font-size: 14px;
+}
+.incidents .ititle .meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.incidents .id {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.status {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* ---------- Action bar (human-in-the-loop) ---------- */
+.actionbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.actionbar button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  color: #fff;
+}
+.actionbar button.primary {
+  background: var(--accent);
+}
+.actionbar button.approve {
+  background: var(--ok);
+  color: #04241a;
+}
+.actionbar button.pr {
+  background: var(--warn);
+  color: #2a1a03;
+}
+.actionbar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.stepnote {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.stepnote .ok {
+  color: var(--ok);
+}
+.stepnote .bad {
+  color: var(--bad);
+}
+.stepnote a {
+  color: var(--accent);
+}
+.err {
+  color: var(--bad);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* ---------- Login ---------- */
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 32px 28px;
+}
+.login-card .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.login-card .brand h1 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 650;
+}
+.login-card .sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 22px;
+}
+.field {
+  margin-bottom: 14px;
+}
+.field label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.field input {
+  width: 100%;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 15px;
+}
+.login-card button.submit {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.login-card button.submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.demo {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.demo code {
+  color: var(--text);
+}

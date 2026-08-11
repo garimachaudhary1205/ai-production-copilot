@@ -1,0 +1,8 @@
+# MCP servers for the AI Production Engineering Copilot.
+# The official Model Context Protocol Python SDK. This project was built and
+# verified against mcp 2.x, which ships the high-level `mcp.server.MCPServer`
+# API (FastMCP-style decorators) plus the stdio client used by smoke_test.py.
+mcp>=2.0.0
+
+# Everything else the servers use (json, sqlite3, re, pathlib, asyncio) is in
+# the Python standard library. Requires Python >= 3.10.

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "PAY-412",
+    "title": "Payments failing with missing currency",
+    "status": "In Progress",
+    "priority": "Highest",
+    "assignee": "priya.dev",
+    "reporter": "on-call",
+    "created": "2026-08-09T14:20:00Z",
+    "updated": "2026-08-09T14:35:00Z",
+    "labels": ["payment", "regression", "sev1"],
+    "linked_incident": 127,
+    "linked_commits": ["abc123"],
+    "description": "After release abc123 the payment API returns HTTP 500 with reason=missing_currency. PaymentValidator now hard-fails when currency is absent instead of applying the previous server-side default. Mobile clients omit the field and rely on that default. Elevated 5xx rate detected at 14:22 (rate=0.62). Mirrors past incident #127.",
+    "comments": [
+      "on-call: 5xx spiking on payment-service right after abc123 deploy at 14:10.",
+      "priya.dev: validate() throws PaymentException(\"missing_currency\") when getCurrency()==null. This is the same failure mode as incident #127.",
+      "priya.dev: plan is to restore the safe default instead of throwing, then coordinate a mobile client update."
+    ]
+  },
+  {
+    "id": "PAY-127",
+    "title": "Payment API 500s after validation change (retro)",
+    "status": "Done",
+    "priority": "High",
+    "assignee": "arjun.dev",
+    "reporter": "sre",
+    "created": "2026-05-14T09:12:00Z",
+    "updated": "2026-05-15T16:00:00Z",
+    "labels": ["payment", "validation", "regression", "postmortem"],
+    "linked_incident": 127,
+    "linked_commits": [],
+    "description": "Retrospective ticket for incident #127. A deployment tightened payment validation and began rejecting requests where an optional field was absent, while mobile clients relied on a server-side default. Resolution: restored the server-side default instead of throwing, then coordinated a mobile client update. Referenced as prior art for PAY-412.",
+    "comments": [
+      "sre: root cause was rejecting requests missing an optional field instead of defaulting it.",
+      "arjun.dev: fixed by falling back to a safe value; follow-up to always send the field from mobile."
+    ]
+  },
+  {
+    "id": "PAY-388",
+    "title": "Add contract test for currency defaulting",
+    "status": "To Do",
+    "priority": "Medium",
+    "assignee": "unassigned",
+    "reporter": "priya.dev",
+    "created": "2026-08-09T15:00:00Z",
+    "updated": "2026-08-09T15:00:00Z",
+    "labels": ["payment", "testing", "tech-debt"],
+    "linked_incident": 127,
+    "linked_commits": [],
+    "description": "Follow-up from PAY-412: add a contract/integration test asserting that a payment request without an explicit currency is defaulted to a safe value rather than rejected, so a future validation change cannot silently reintroduce the incident #127 / abc123 regression.",
+    "comments": [
+      "priya.dev: this would have caught abc123 before it reached production."
+    ]
+  }
+]

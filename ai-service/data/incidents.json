@@ -1,0 +1,22 @@
+[
+  {
+    "id": 127,
+    "title": "Payment API 500s after validation change",
+    "opened": "2026-05-14T09:12:00Z",
+    "severity": "HIGH",
+    "summary": "A deployment tightened payment validation and began rejecting requests where an optional field was absent. Upstream mobile clients had been omitting the field and relying on a server-side default.",
+    "root_cause": "Validation change rejected requests missing an optional field instead of defaulting it. The mobile client did not send the field.",
+    "resolution": "Restored the server-side default (fell back to a safe value) instead of throwing, then coordinated a mobile client update to always send the field.",
+    "labels": ["payment", "validation", "regression", "deployment"]
+  },
+  {
+    "id": 182,
+    "title": "Checkout latency spike during SDK upgrade",
+    "opened": "2026-07-02T21:40:00Z",
+    "severity": "MEDIUM",
+    "summary": "checkout-sdk upgrade introduced an extra synchronous network call in the hot path.",
+    "root_cause": "New SDK version added a blocking config fetch per request.",
+    "resolution": "Enabled the SDK config cache and moved the fetch to startup.",
+    "labels": ["checkout", "latency", "sdk"]
+  }
+]

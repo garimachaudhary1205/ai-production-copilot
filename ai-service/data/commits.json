@@ -1,0 +1,26 @@
+[
+  {
+    "sha": "abc123",
+    "author": "priya.dev",
+    "timestamp": "2026-08-09T14:06:31Z",
+    "message": "Fix payment validation: reject requests without currency",
+    "files": ["src/main/java/com/poocho/payment/PaymentValidator.java"],
+    "diff": "@@ PaymentValidator.java @@\n public void validate(Payment payment) {\n-    // currency defaulted downstream; no explicit check\n+    if (payment.getCurrency() == null) {\n+        throw new PaymentException(\"missing_currency\");\n+    }\n     if (payment.getAmount() <= 0) {\n         throw new PaymentException(\"invalid_amount\");\n     }\n }"
+  },
+  {
+    "sha": "9de11f",
+    "author": "arjun.dev",
+    "timestamp": "2026-08-08T18:22:10Z",
+    "message": "Add structured logging to PaymentController",
+    "files": ["src/main/java/com/poocho/payment/PaymentController.java"],
+    "diff": "@@ PaymentController.java @@\n-    log.info(\"processed\");\n+    log.info(\"Payment processed id={} amount={} currency={} status=OK\", id, amount, currency);"
+  },
+  {
+    "sha": "7ab902",
+    "author": "priya.dev",
+    "timestamp": "2026-08-07T11:04:55Z",
+    "message": "Bump checkout-sdk to 3.4.0",
+    "files": ["pom.xml"],
+    "diff": "@@ pom.xml @@\n-    <checkout-sdk.version>3.3.1</checkout-sdk.version>\n+    <checkout-sdk.version>3.4.0</checkout-sdk.version>"
+  }
+]

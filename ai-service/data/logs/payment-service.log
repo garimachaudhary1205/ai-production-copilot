@@ -1,0 +1,19 @@
+2026-08-09T14:02:11Z INFO  payment-service PaymentController - Payment processed id=pay_9f21 amount=1299 currency=INR status=OK
+2026-08-09T14:05:47Z INFO  payment-service PaymentController - Payment processed id=pay_9f22 amount=499 currency=USD status=OK
+2026-08-09T14:08:03Z INFO  payment-service PaymentController - Payment processed id=pay_9f23 amount=2599 currency=INR status=OK
+2026-08-09T14:10:00Z INFO  deploy DeployManager - Deployment started release=abc123 service=payment-service
+2026-08-09T14:10:42Z INFO  deploy DeployManager - Deployment finished release=abc123 service=payment-service healthcheck=OK
+2026-08-09T14:12:15Z INFO  payment-service PaymentController - Payment processed id=pay_9f24 amount=999 currency=INR status=OK
+2026-08-09T14:15:02Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f25 reason=missing_currency status=500
+2026-08-09T14:15:03Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f26 reason=missing_currency status=500
+2026-08-09T14:15:05Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f27 reason=missing_currency status=500
+2026-08-09T14:15:12Z INFO  payment-service PaymentController - Payment processed id=pay_9f28 amount=1499 currency=USD status=OK
+2026-08-09T14:15:20Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f29 reason=missing_currency status=500
+2026-08-09T14:16:31Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f2a reason=missing_currency status=500
+2026-08-09T14:17:04Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f2b reason=missing_currency status=500
+2026-08-09T14:18:22Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f2c reason=missing_currency status=500
+2026-08-09T14:19:10Z INFO  payment-service PaymentController - Payment processed id=pay_9f2d amount=799 currency=INR status=OK
+2026-08-09T14:20:55Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f2e reason=missing_currency status=500
+2026-08-09T14:21:33Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f2f reason=missing_currency status=500
+2026-08-09T14:22:47Z WARN  payment-service PaymentController - Elevated 5xx rate detected window=5m rate=0.62
+2026-08-09T14:23:19Z ERROR payment-service PaymentValidator - Validation failed id=pay_9f30 reason=missing_currency status=500

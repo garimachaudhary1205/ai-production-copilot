@@ -1,0 +1,19 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+anthropic==0.42.0
+python-dotenv==1.0.1
+
+# --- LangGraph orchestration (engine=langgraph, default when installed) ---
+langgraph>=0.2,<0.7
+langchain-core>=0.3,<0.4
+
+# --- Optional infrastructure (all guarded by env vars; safe to install) ---
+# OpenTelemetry tracing — active only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+opentelemetry-sdk>=1.20
+opentelemetry-exporter-otlp>=1.20
+opentelemetry-instrumentation-fastapi>=0.40b0
+# Kafka incident stream — active only when KAFKA_BROKERS is set.
+kafka-python>=2.0
+# pgvector-backed retriever — active only when DATABASE_URL is set.
+psycopg[binary]>=3.1

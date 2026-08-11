@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Production Engineering Copilot</title>
+<style>
+  :root { --bg:#0b0f17; --panel:#131a26; --panel2:#0f1520; --line:#233145;
+          --text:#e6edf6; --muted:#8aa0bd; --accent:#5b8cff; --ok:#38d39f;
+          --warn:#ffb454; --bad:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         background:var(--bg); color:var(--text); }
+  header { padding:20px 28px; border-bottom:1px solid var(--line); display:flex;
+           align-items:center; gap:12px; }
+  header h1 { font-size:18px; margin:0; font-weight:650; }
+  .pill { font-size:12px; padding:3px 9px; border-radius:999px; border:1px solid var(--line);
+          color:var(--muted); }
+  main { max-width:920px; margin:0 auto; padding:28px 20px 80px; }
+  .ask { display:flex; gap:10px; margin-bottom:14px; }
+  .ask input { flex:1; background:var(--panel2); border:1px solid var(--line); color:var(--text);
+               border-radius:10px; padding:12px 14px; font-size:15px; }
+  .ask button { background:var(--accent); color:#fff; border:0; border-radius:10px;
+                padding:0 18px; font-weight:600; cursor:pointer; }
+  .ask button:disabled { opacity:.5; cursor:default; }
+  .examples { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px; }
+  .examples button { background:transparent; border:1px solid var(--line); color:var(--muted);
+                     border-radius:999px; padding:6px 12px; font-size:12.5px; cursor:pointer; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+          padding:20px 22px; margin-bottom:16px; }
+  .sev { display:inline-block; font-size:11px; letter-spacing:.5px; font-weight:700;
+         padding:2px 8px; border-radius:6px; background:rgba(255,107,107,.15); color:var(--bad); }
+  h2 { font-size:15px; margin:0 0 10px; color:var(--muted); text-transform:uppercase;
+       letter-spacing:.6px; font-weight:600; }
+  .summary { font-size:16px; line-height:1.6; }
+  .confbar { height:8px; background:var(--panel2); border-radius:6px; overflow:hidden; margin-top:6px; }
+  .confbar > span { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--ok)); }
+  ul.ev { list-style:none; padding:0; margin:0; }
+  ul.ev li { padding:9px 0; border-top:1px solid var(--line); display:flex; gap:10px; }
+  ul.ev li:first-child { border-top:0; }
+  .tag { flex:none; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px;
+         color:var(--accent); width:74px; }
+  .ref { color:var(--muted); font-size:12px; }
+  pre { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:14px;
+        overflow:auto; font-size:12.5px; line-height:1.5; }
+  pre .add { color:var(--ok); } pre .del { color:var(--bad); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; }
+  .metric { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .metric .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+  .metric .v { font-size:19px; font-weight:650; margin-top:3px; }
+  .tools li { font-size:13px; color:var(--muted); padding:5px 0; }
+  .tools code { color:var(--text); }
+  .muted { color:var(--muted); }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--line);
+          border-top-color:var(--accent); border-radius:50%; animation:s .7s linear infinite; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .timeline li { font-size:13.5px; padding:4px 0; color:var(--text); }
+</style>
+</head>
+<body>
+<header>
+  <span style="font-size:20px">🛠️</span>
+  <h1>AI Production Engineering Copilot</h1>
+  <span class="pill" id="mode">…</span>
+</header>
+<main>
+  <div class="ask">
+    <input id="q" placeholder="e.g. Why are payments failing since 2:15 PM?" />
+    <button id="go">Investigate</button>
+  </div>
+  <div class="examples" id="examples"></div>
+  <div id="out"></div>
+</main>
+<script>
+const EXAMPLES = [
+  "Why are payments failing since 2:15 PM?",
+  "What changed in the payment service recently?",
+  "Is the payment 500 spike an auth problem?"
+];
+const $ = s => document.querySelector(s);
+const esc = s => (s||"").replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function diff(patch){
+  return esc(patch).split("\n").map(l=>{
+    if(l.startsWith("+")&&!l.startsWith("+++")) return `<span class="add">${l}</span>`;
+    if(l.startsWith("-")&&!l.startsWith("---")) return `<span class="del">${l}</span>`;
+    return l;
+  }).join("\n");
+}
+
+async function boot(){
+  try { const h = await (await fetch("/health")).json();
+    $("#mode").textContent = `${h.mode} · ${h.model} · ${h.doc_chunks} chunks`;
+  } catch(e){ $("#mode").textContent = "offline"; }
+  const ex = $("#examples");
+  EXAMPLES.forEach(t=>{ const b=document.createElement("button"); b.textContent=t;
+    b.onclick=()=>{ $("#q").value=t; run(); }; ex.appendChild(b); });
+}
+
+async function run(){
+  const q = $("#q").value.trim(); if(!q) return;
+  $("#go").disabled = true;
+  $("#out").innerHTML = `<div class="card"><span class="spin"></span> <span class="muted">Investigating — searching logs, code, docs, commits & past incidents…</span></div>`;
+  try {
+    const r = await fetch("/investigate", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({question:q})});
+    render(await r.json());
+  } catch(e){ $("#out").innerHTML = `<div class="card">Error: ${esc(String(e))}</div>`; }
+  $("#go").disabled = false;
+}
+
+function render(d){
+  const rc = d.root_cause, t = d.trace;
+  const ev = rc.evidence.map(e=>`<li><span class="tag">${esc(e.source)}</span>
+    <span><span class="ref">${esc(e.ref)}</span><br>${esc(e.detail)}</span></li>`).join("");
+  const tl = d.timeline.map(x=>`<li>• ${esc(x)}</li>`).join("");
+  const tc = d.tool_calls.map(c=>`<li><code>${esc(c.tool)}</code> — ${esc(c.summary)}
+    <span class="ref">(${c.latency_ms}ms)</span></li>`).join("");
+  const patch = rc.patch ? `<div class="card"><h2>Suggested Fix — Patch (human approval required)</h2>
+    <p>${esc(rc.suggested_fix)}</p><pre>${diff(rc.patch)}</pre></div>` : "";
+  $("#out").innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span class="sev">HIGH · ROOT CAUSE</span>
+        <b>Confidence ${rc.confidence}%</b>
+      </div>
+      <div class="confbar"><span style="width:${rc.confidence}%"></span></div>
+      <p class="summary" style="margin-top:16px">${esc(rc.summary)}</p>
+    </div>
+    <div class="card"><h2>Evidence</h2><ul class="ev">${ev}</ul></div>
+    ${tl?`<div class="card"><h2>Timeline</h2><ul class="timeline" style="list-style:none;padding:0;margin:0">${tl}</ul></div>`:""}
+    ${patch}
+    <div class="card"><h2>Investigation Trace</h2>
+      <div class="grid">
+        <div class="metric"><div class="k">Latency</div><div class="v">${(t.total_latency_ms/1000).toFixed(2)}s</div></div>
+        <div class="metric"><div class="k">LLM calls</div><div class="v">${t.llm_calls}</div></div>
+        <div class="metric"><div class="k">Tool calls</div><div class="v">${t.tool_calls}</div></div>
+        <div class="metric"><div class="k">Tokens</div><div class="v">${(t.input_tokens+t.output_tokens).toLocaleString()}</div></div>
+        <div class="metric"><div class="k">Cost</div><div class="v">$${(t.cost_usd||0).toFixed(4)}</div></div>
+      </div>
+      <ul class="tools" style="list-style:none;padding:12px 0 0;margin:0">${tc}</ul>
+    </div>`;
+}
+
+$("#go").onclick = run;
+$("#q").addEventListener("keydown", e=>{ if(e.key==="Enter") run(); });
+boot();
+</script>
+</body>
+</html>
